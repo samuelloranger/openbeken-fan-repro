@@ -172,3 +172,10 @@ Search terms for this write-up: `UAM086-A0-V1.0`, `BK7238 fan OpenBeken`,
 - The fake cloud is temporary. Don't leave the `gw-us.marsgate.com` rewrite or unauthenticated
   broker exposed after flashing; remove them once OpenBeken works.
 - OpenBeken's web UI is unauthenticated; restrict the device to a trusted LAN/VLAN.
+
+## Disclaimer
+
+Independent community project. Not affiliated with, endorsed by, or sponsored
+by Xianfeng, OmniBreeze, or Costco. All product names and trademarks belong
+to their respective owners and are used here only to identify the device.
+Use at your own risk; flashing custom firmware may void your warranty.
