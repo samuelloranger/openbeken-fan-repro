@@ -1,0 +1,42 @@
+# Copy to docker-compose.yml and fill .env (see .env.example).
+# Fan-facing TLS MQTT is published on BROKER_BIND_IP:45632; the local HTTP API
+# is published on 127.0.0.1:45633 only.
+services:
+  marsgate-local:
+    image: python:3.12-alpine
+    container_name: marsgate-local
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["python", "-u", "/app/broker.py"]
+    ports:
+      - "${BROKER_BIND_IP:?set BROKER_BIND_IP in .env}:45632:45632"
+      - "127.0.0.1:45633:45633"
+    volumes:
+      - ./broker.py:/app/broker.py:ro
+      - ./config:/config:ro
+    environment:
+      - TZ=${TZ:-UTC}
+      - BROKER_CONFIG=/config
+      - HTTP_BIND=0.0.0.0
+      - PRODUCT_ID=${PRODUCT_ID:?set PRODUCT_ID in .env}
+      - DEVICE_ID=${DEVICE_ID:?set DEVICE_ID in .env}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:45633/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

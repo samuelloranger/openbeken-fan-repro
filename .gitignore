@@ -4,3 +4,4 @@
 *.rbl
 __pycache__/
 .env
+fake-cloud/config/
