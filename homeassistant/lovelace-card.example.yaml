@@ -1,0 +1,21 @@
+# Optional simple Lovelace card using the OpenBeken-discovered entities.
+# Paste into a manual card (type: entities) on your dashboard.
+type: entities
+title: Bedroom Fan
+entities:
+  - entity: switch.bedroom_fan_power
+    name: Power
+  - entity: select.bedroom_fan_fan_speed
+    name: Speed
+  - entity: select.bedroom_fan_mode
+    name: Mode
+  - entity: switch.bedroom_fan_oscillation
+    name: Oscillation
+  - entity: switch.bedroom_fan_display
+    name: Display
+  - entity: switch.bedroom_fan_beep
+    name: Beep
+  - entity: select.bedroom_fan_timer
+    name: Timer
+  - entity: sensor.bedroom_fan_temperature
+    name: Room temperature

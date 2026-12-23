@@ -1,0 +1,54 @@
+# Home Assistant template fan over OpenBeken MQTT discovery entities.
+# Add under `template:` in configuration.yaml (or as a package), then reload templates.
+# Entity IDs assume OpenBeken discovery created `Bedroom Fan` with the default names.
+template:
+  - fan:
+      - name: Bedroom Fan
+        unique_id: bedroom_fan
+        icon: mdi:fan
+        state: "{{ is_state('switch.bedroom_fan_power', 'on') }}"
+        availability: "{{ has_value('switch.bedroom_fan_power') }}"
+        percentage: >-
+          {% set map = {'Lowest': 20, 'Low': 40, 'Medium': 60, 'High': 80, 'Highest': 100} %}
+          {{ map.get(states('select.bedroom_fan_fan_speed'), 0) }}
+        speed_count: 5
+        oscillating: "{{ is_state('switch.bedroom_fan_oscillation', 'on') }}"
+        turn_on:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.bedroom_fan_power
+        turn_off:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.bedroom_fan_power
+        set_percentage:
+          - if:
+              - condition: template
+                value_template: "{{ percentage | int <= 0 }}"
+            then:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.bedroom_fan_power
+            else:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.bedroom_fan_power
+              - action: select.select_option
+                target:
+                  entity_id: select.bedroom_fan_fan_speed
+                data:
+                  option: >-
+                    {% set names = ['Lowest', 'Low', 'Medium', 'High', 'Highest'] %}
+                    {% set idx = [((percentage | int) / 20) | round(0) | int, 1] | max %}
+                    {{ names[[idx, 5] | min - 1] }}
+        set_oscillating:
+          - choose:
+              - conditions: "{{ oscillating }}"
+                sequence:
+                  - action: switch.turn_on
+                    target:
+                      entity_id: switch.bedroom_fan_oscillation
+            default:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.bedroom_fan_oscillation

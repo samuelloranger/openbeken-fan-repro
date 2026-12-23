@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+*.pcap
+*.rbl
+__pycache__/
+.env
